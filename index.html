@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>İyi Geceler, Yağmur 🌙</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@400;700&family=Press+Start+2P&family=Rye&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:sans-serif}
+canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* ── SCREEN SYSTEM ── */
+.screen{
+  position:fixed;inset:0;z-index:5;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity .8s ease;
+  padding:20px;text-align:center;
+}
+.screen.active{opacity:1;pointer-events:all}
+
+/* ── NEXT BTN ── */
+#nextBtn{
+  position:fixed;bottom:32px;left:50%;transform:translateX(-50%);
+  z-index:100;padding:12px 32px;border:none;cursor:pointer;
+  font-family:'Press Start 2P',monospace;font-size:10px;letter-spacing:.1em;
+  transition:all .3s;animation:btnPulse 2s ease-in-out infinite;
+}
+@keyframes btnPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.3)}50%{box-shadow:0 0 0 8px rgba(255,255,255,0)}}
+
+/* ── DOTS ── */
+#dots{
+  position:fixed;top:20px;left:50%;transform:translateX(-50%);
+  z-index:100;display:flex;gap:8px;
+}
+.dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25);transition:all .4s}
+.dot.active{background:#fff;transform:scale(1.3)}
+
+/* ══════════════════════════════════════════════
+   0. INTRO
+══════════════════════════════════════════════ */
+#s-intro{background:linear-gradient(135deg,#0a0510,#06030e,#0a0510)}
+.intro-sub{font-family:'Cinzel',serif;font-size:13px;letter-spacing:.3em;color:rgba(200,168,75,.7);text-transform:uppercase;margin-bottom:24px;animation:fadeIn 2s ease .5s both}
+.intro-title{font-family:'Cinzel Decorative',serif;font-size:clamp(24px,6vw,52px);color:#c8a84b;text-shadow:0 0 40px rgba(200,168,75,.5);line-height:1.2;animation:fadeIn 2s ease 1s both}
+.intro-desc{font-family:'Cinzel',serif;font-size:clamp(13px,2vw,16px);color:rgba(220,215,255,.7);margin-top:20px;line-height:1.8;animation:fadeIn 2s ease 1.8s both}
+.intro-hint{font-family:'Press Start 2P',monospace;font-size:9px;color:rgba(255,255,255,.4);margin-top:40px;animation:blink 1.4s ease-in-out infinite 2.5s both}
+@keyframes blink{0%,100%{opacity:.4}50%{opacity:1}}
+#nextBtn.intro-style{background:#c8a84b;color:#000;border:none;font-family:'Press Start 2P',monospace}
+
+/* ══════════════════════════════════════════════
+   1. GTA 5
+══════════════════════════════════════════════ */
+#s-gta{background:linear-gradient(180deg,#05101e 0%,#0a1a2e 50%,#111 100%)}
+.gta-city{position:absolute;bottom:80px;left:0;right:0;height:160px;display:flex;align-items:flex-end;justify-content:center;gap:4px;padding:0 20px}
+.gta-building{background:linear-gradient(180deg,#1a2a3a,#0d1a26);position:relative;border-top:2px solid #1e3a5a}
+.gta-window{position:absolute;background:#ffeb80;width:4px;height:5px;border-radius:1px}
+.gta-logo{font-family:'Orbitron',sans-serif;font-size:clamp(36px,8vw,72px);font-weight:900;color:#fff;letter-spacing:-.02em;text-shadow:0 0 30px rgba(255,165,0,.6);position:relative;z-index:2}
+.gta-logo span{color:#ff8c00}
+.gta-tagline{font-family:'Orbitron',sans-serif;font-size:clamp(10px,2vw,13px);color:rgba(255,140,0,.8);letter-spacing:.3em;margin-top:4px}
+.gta-mission{background:rgba(0,0,0,.7);border-left:4px solid #ff8c00;padding:12px 20px;margin:16px 0;text-align:left;max-width:420px;width:90%}
+.gta-mission-tag{font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:.3em;color:#ff8c00;margin-bottom:4px}
+.gta-mission-name{font-family:'Orbitron',sans-serif;font-size:clamp(16px,4vw,26px);color:#fff;font-weight:700}
+.gta-stars-wrap{display:flex;gap:6px;margin-top:12px}
+.gta-star{font-size:20px;color:#333;transition:color .3s,text-shadow .3s}
+.gta-star.off{color:#222;text-shadow:none}
+.gta-msg{font-family:'Orbitron',sans-serif;font-size:10px;color:rgba(255,255,255,.5);margin-top:8px;letter-spacing:.15em}
+#nextBtn.gta-style{background:#ff8c00;color:#000}
+
+/* ══════════════════════════════════════════════
+   2. RDR2
+══════════════════════════════════════════════ */
+#s-rdr{background:linear-gradient(180deg,#1a0a05 0%,#2d1206 30%,#0d0805 100%)}
+.rdr-horizon{position:absolute;bottom:0;left:0;right:0;height:35%;background:linear-gradient(180deg,transparent,#0d0805)}
+.rdr-mountains{position:absolute;bottom:80px;left:0;right:0;display:flex;justify-content:space-around;align-items:flex-end}
+.rdr-fire{font-size:48px;animation:flicker 1.2s ease-in-out infinite;margin:12px 0;filter:drop-shadow(0 0 20px #ff6600)}
+@keyframes flicker{0%,100%{transform:scale(1) rotate(-1deg)}25%{transform:scale(1.05) rotate(1deg)}75%{transform:scale(.97) rotate(-2deg)}}
+.rdr-title{font-family:'Rye',serif;font-size:clamp(20px,5vw,42px);color:#c8843a;text-shadow:0 0 20px rgba(200,130,60,.4);letter-spacing:.08em}
+.rdr-sub{font-family:'Rye',serif;font-size:clamp(11px,2vw,15px);color:rgba(180,120,60,.7);letter-spacing:.2em;margin:6px 0 14px}
+.rdr-quote{font-family:'Rye',serif;font-size:clamp(13px,2.5vw,18px);color:rgba(220,180,120,.85);line-height:2;max-width:480px;border:1px solid rgba(200,130,60,.25);padding:20px 28px;background:rgba(0,0,0,.4)}
+.rdr-badge{font-family:'Rye',serif;font-size:9px;letter-spacing:.2em;color:rgba(200,130,60,.5);margin-top:12px;border:1px solid rgba(200,130,60,.2);padding:5px 14px;display:inline-block}
+#nextBtn.rdr-style{background:#c8843a;color:#fff}
+
+/* ══════════════════════════════════════════════
+   3. SKYRIM
+══════════════════════════════════════════════ */
+#s-skyrim{background:linear-gradient(180deg,#000814,#001428,#000c20)}
+.skyrim-aurora{position:absolute;inset:0;overflow:hidden;opacity:.6}
+.aurora-band{position:absolute;top:0;left:-50%;right:-50%;height:60%;border-radius:0 0 100% 100%;animation:auroraMove 6s ease-in-out infinite;filter:blur(30px)}
+.aurora1{background:linear-gradient(180deg,transparent,rgba(0,200,100,.4),transparent);animation-delay:0s}
+.aurora2{background:linear-gradient(180deg,transparent,rgba(100,0,200,.3),transparent);animation-delay:2s;animation-duration:8s}
+.aurora3{background:linear-gradient(180deg,transparent,rgba(0,150,200,.35),transparent);animation-delay:4s;animation-duration:7s}
+@keyframes auroraMove{0%,100%{transform:translateX(-10%) skewX(-5deg)}50%{transform:translateX(10%) skewX(5deg)}}
+.skyrim-mtn{position:absolute;bottom:60px;left:0;right:0;height:120px}
+.skyrim-title{font-family:'Cinzel Decorative',serif;font-size:clamp(18px,4vw,36px);color:#a0c8e8;text-shadow:0 0 30px rgba(100,180,220,.5);letter-spacing:.12em;position:relative;z-index:2}
+.skyrim-divider{width:200px;height:1px;background:linear-gradient(90deg,transparent,#a0c8e8,transparent);margin:12px auto;opacity:.6}
+.skyrim-sub{font-family:'Cinzel',serif;font-size:clamp(11px,2vw,14px);color:rgba(160,200,230,.6);letter-spacing:.3em;text-transform:uppercase}
+.skyrim-level{background:rgba(0,0,0,.6);border:1px solid rgba(160,200,230,.3);padding:16px 28px;margin:16px 0;max-width:400px;width:90%}
+.skyrim-level-tag{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.25em;color:#a0c8e8;margin-bottom:6px}
+.skyrim-level-name{font-family:'Cinzel Decorative',serif;font-size:clamp(14px,3vw,22px);color:#fff}
+.skyrim-shout{font-family:'Cinzel Decorative',serif;font-size:clamp(28px,6vw,52px);color:#c8a84b;text-shadow:0 0 40px rgba(200,168,75,.6);letter-spacing:.15em;animation:shoutPulse 3s ease-in-out infinite}
+@keyframes shoutPulse{0%,100%{text-shadow:0 0 40px rgba(200,168,75,.6)}50%{text-shadow:0 0 70px rgba(200,168,75,.9),0 0 120px rgba(200,168,75,.4)}}
+.skyrim-msg{font-family:'Cinzel',serif;font-size:clamp(12px,2vw,15px);color:rgba(200,220,240,.7);margin-top:12px;line-height:1.8}
+#nextBtn.skyrim-style{background:rgba(160,200,230,.15);color:#a0c8e8;border:1px solid #a0c8e8}
+
+/* ══════════════════════════════════════════════
+   4. SANDBOX
+══════════════════════════════════════════════ */
+#s-sandbox{background:#1a1a2e}
+.sandbox-title{font-family:'Orbitron',sans-serif;font-size:clamp(24px,5vw,48px);font-weight:900;color:#e94560;text-shadow:0 0 20px rgba(233,69,96,.5);letter-spacing:.05em}
+.sandbox-subtitle{font-family:'Orbitron',sans-serif;font-size:clamp(10px,2vw,13px);color:rgba(233,69,96,.6);letter-spacing:.3em;margin:6px 0 20px;text-transform:uppercase}
+.sandbox-props{display:flex;gap:20px;font-size:36px;margin:16px 0;flex-wrap:wrap;justify-content:center;max-width:400px}
+.sandbox-prop{animation:fall 3s ease-in-out infinite}
+.sandbox-prop:nth-child(2){animation-delay:.4s}
+.sandbox-prop:nth-child(3){animation-delay:.8s}
+.sandbox-prop:nth-child(4){animation-delay:1.2s}
+.sandbox-prop:nth-child(5){animation-delay:1.6s}
+@keyframes fall{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-12px) rotate(8deg)}}
+.sandbox-console{background:rgba(0,0,0,.7);border:1px solid rgba(233,69,96,.3);padding:16px 24px;font-family:monospace;text-align:left;max-width:400px;width:90%;margin-top:8px}
+.sandbox-line{font-size:12px;color:rgba(255,255,255,.6);line-height:1.8}
+.sandbox-line .ok{color:#4eff91}
+.sandbox-line .warn{color:#ffcc44}
+.sandbox-line .cmd{color:#e94560}
+#nextBtn.sandbox-style{background:#e94560;color:#fff}
+
+/* ══════════════════════════════════════════════
+   5. ROLLER COASTER TYCOON
+══════════════════════════════════════════════ */
+#s-rct{background:#2d6a2d;image-rendering:pixelated}
+.rct-sky{position:absolute;top:0;left:0;right:0;height:40%;background:linear-gradient(180deg,#1a3a8a,#2255aa,#4488cc)}
+.rct-grass{position:absolute;bottom:0;left:0;right:0;height:35%;background:#2d6a2d}
+.rct-window{background:#c0c0c0;border:3px solid #808080;box-shadow:inset -2px -2px 0 #404040,inset 2px 2px 0 #fff;padding:0;max-width:420px;width:92%;position:relative;z-index:2}
+.rct-titlebar{background:linear-gradient(90deg,#000080,#1084d0);padding:4px 8px;display:flex;align-items:center;justify-content:space-between}
+.rct-titlebar-text{font-family:'Press Start 2P',monospace;font-size:8px;color:#fff}
+.rct-titlebar-btns{display:flex;gap:2px}
+.rct-btn{width:16px;height:14px;background:#c0c0c0;border:2px solid;border-color:#fff #808080 #808080 #fff;font-size:8px;display:flex;align-items:center;justify-content:center;cursor:default}
+.rct-content{padding:16px;background:#c0c0c0;text-align:left}
+.rct-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #808080}
+.rct-label{font-family:'Press Start 2P',monospace;font-size:7px;color:#000}
+.rct-val{font-family:'Press Start 2P',monospace;font-size:7px;color:#000080}
+.rct-stars{color:#ffcc00;font-size:10px}
+.rct-msg{font-family:'Press Start 2P',monospace;font-size:7px;color:#800000;margin-top:12px;line-height:1.8;text-align:center}
+.rct-coaster{font-size:32px;margin:8px 0;animation:coasterRide 2s ease-in-out infinite}
+@keyframes coasterRide{0%,100%{transform:translateX(-8px) rotate(-3deg)}50%{transform:translateX(8px) rotate(3deg)}}
+#nextBtn.rct-style{background:#000080;color:#fff;font-family:'Press Start 2P',monospace;font-size:8px;border:3px solid;border-color:#fff #808080 #808080 #fff}
+
+/* ══════════════════════════════════════════════
+   6. MINECRAFT
+══════════════════════════════════════════════ */
+#s-mc{background:#1c1c2e;image-rendering:pixelated}
+.mc-sky{position:absolute;top:0;left:0;right:0;height:60%;background:linear-gradient(180deg,#0a0a1a,#1a1a3a)}
+.mc-stars{position:absolute;top:0;left:0;right:0;height:60%}
+.mc-star{position:absolute;width:3px;height:3px;background:#fff;image-rendering:pixelated}
+.mc-ground{position:absolute;bottom:0;left:0;right:0;height:40%}
+.mc-row{display:flex;width:100%}
+.mc-block{flex:1;height:32px;image-rendering:pixelated}
+.mc-chat{background:rgba(0,0,0,.5);padding:10px 14px;max-width:440px;width:90%;text-align:left;margin:8px 0;border-left:3px solid #44ff44}
+.mc-chat-line{font-family:'Press Start 2P',monospace;font-size:9px;color:#fff;line-height:2}
+.mc-chat-line span{color:#44ff44}
+.mc-title{font-family:'Press Start 2P',monospace;font-size:clamp(12px,2.5vw,18px);color:#fff;text-shadow:2px 2px 0 #888;margin-bottom:8px;letter-spacing:.05em}
+.mc-bed{font-size:48px;margin:8px 0;animation:mcBob 2s ease-in-out infinite}
+@keyframes mcBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.mc-msg{font-family:'Press Start 2P',monospace;font-size:9px;color:#aaa;line-height:2;margin-top:4px}
+#nextBtn.mc-style{background:#555;color:#fff;font-family:'Press Start 2P',monospace;font-size:8px;border:3px solid;border-color:#aaa #333 #333 #aaa;letter-spacing:.05em}
+
+/* ══════════════════════════════════════════════
+   7. THE SIMS
+══════════════════════════════════════════════ */
+#s-sims{background:linear-gradient(135deg,#1a3a2a,#0d2a1a)}
+.sims-plumbob{font-size:72px;animation:plumbobFloat 3s ease-in-out infinite;filter:drop-shadow(0 0 20px rgba(0,255,100,.6))}
+@keyframes plumbobFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-12px) rotate(5deg)}}
+.sims-name{font-family:'Orbitron',sans-serif;font-size:clamp(18px,4vw,32px);color:#00ff88;text-shadow:0 0 20px rgba(0,255,136,.4);font-weight:700;margin:6px 0}
+.sims-panel{background:rgba(0,0,0,.5);border:1px solid rgba(0,255,100,.3);padding:16px 20px;max-width:380px;width:90%;margin:10px 0}
+.sims-panel-title{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:.2em;color:rgba(0,255,136,.7);margin-bottom:12px;text-transform:uppercase}
+.sims-need{display:flex;align-items:center;gap:10px;margin:6px 0}
+.sims-need-label{font-family:'Orbitron',sans-serif;font-size:9px;color:rgba(255,255,255,.7);width:70px;text-align:right;flex-shrink:0}
+.sims-bar-bg{flex:1;height:10px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+.sims-bar-fill{height:100%;border-radius:2px;transition:width 1.5s ease}
+.sims-mood{font-family:'Orbitron',sans-serif;font-size:10px;color:#00ff88;margin-top:10px;letter-spacing:.15em}
+.sims-hint{font-family:'Orbitron',sans-serif;font-size:9px;color:rgba(0,255,136,.5);margin-top:6px;font-style:italic}
+#nextBtn.sims-style{background:#00cc66;color:#000}
+
+/* ══════════════════════════════════════════════
+   8. LOTR FINALE
+══════════════════════════════════════════════ */
+#s-lotr{background:radial-gradient(ellipse at center,#0d0a1a 0%,#05030c 100%)}
+.lotr-games{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:16px;max-width:380px}
+.lotr-game-icon{font-size:18px;opacity:.6;filter:grayscale(.4)}
+.lotr-divider{width:240px;height:1px;background:linear-gradient(90deg,transparent,#c8a84b,transparent);margin:8px auto;opacity:.5}
+.lotr-title{font-family:'Cinzel Decorative',serif;font-size:clamp(22px,5vw,42px);color:#c8a84b;text-shadow:0 0 40px rgba(200,168,75,.5);line-height:1.2}
+.lotr-ring{font-size:64px;animation:ringGlow 3s ease-in-out infinite;margin:12px 0}
+@keyframes ringGlow{0%,100%{filter:drop-shadow(0 0 10px rgba(200,168,75,.5))}50%{filter:drop-shadow(0 0 30px rgba(200,168,75,.9))}}
+.lotr-msg{font-family:'Cinzel',serif;font-size:clamp(13px,2.5vw,17px);color:rgba(220,215,255,.85);line-height:2.1;max-width:460px;padding:0 16px}
+.lotr-msg em{color:#c8a84b;font-style:normal}
+.lotr-elvish{font-family:'Cinzel Decorative',serif;font-size:12px;color:rgba(200,168,75,.4);letter-spacing:.2em;margin-top:20px}
+.lotr-restart{font-family:'Cinzel',serif;font-size:10px;color:rgba(200,168,75,.35);margin-top:16px;letter-spacing:.15em;cursor:pointer;transition:color .3s}
+.lotr-restart:hover{color:rgba(200,168,75,.7)}
+#nextBtn.lotr-style{display:none}
+
+/* ── UTILS ── */
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{opacity:0;animation:fadeIn .8s ease forwards}
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<!-- DOTS -->
+<div id="dots"></div>
+
+<!-- ══ SCREENS ══ -->
+
+<!-- 0: INTRO -->
+<div class="screen active" id="s-intro">
+  <div class="intro-sub">🌙 &nbsp; Sadece Yağmur İçin &nbsp; 🌙</div>
+  <div class="intro-title">İyi Geceler,<br>Yağmur</div>
+  <div class="intro-desc">Bugün gezdiğin tüm dünyalar seni<br>bekliyor. Bir tur atalım.</div>
+  <div class="intro-hint">▼ &nbsp; BAŞLAMAK İÇİN TIKLA &nbsp; ▼</div>
+</div>
+
+<!-- 1: GTA 5 -->
+<div class="screen" id="s-gta">
+  <div class="gta-city" id="gtaCity"></div>
+  <div class="gta-logo" style="position:relative;z-index:2">G<span>T</span>A</div>
+  <div class="gta-tagline">LOS SANTOS · YAĞMUR EDITION</div>
+  <div class="gta-mission">
+    <div class="gta-mission-tag">✓ &nbsp; Görev Tamamlandı</div>
+    <div class="gta-mission-name">BUGÜN HAYATTA KALINDI</div>
+    <div class="gta-stars-wrap" id="gtaStars">
+      <span class="gta-star">★</span><span class="gta-star">★</span>
+      <span class="gta-star">★</span><span class="gta-star">★</span><span class="gta-star">★</span>
+    </div>
+    <div class="gta-msg" id="gtaMsg">Aranan: 5 yıldız → temizleniyor...</div>
+  </div>
+</div>
+
+<!-- 2: RDR2 -->
+<div class="screen" id="s-rdr">
+  <div class="rdr-fire">🔥</div>
+  <div class="rdr-title">RED DEAD</div>
+  <div class="rdr-sub">YAĞMUR'UN EFSANESİ</div>
+  <div class="rdr-quote">
+    "Atın yoruldu, silahın soğudu.<br>
+    Şimdi ateşin başında otur, Yağmur.<br>
+    Şafak yeniden doğacak —<br>
+    <em style="color:#c8843a">macera seni bekleyecek.</em>"
+  </div>
+  <div class="rdr-badge">⬡ &nbsp; EFSANE SEVIYE UYKU &nbsp; ⬡</div>
+</div>
+
+<!-- 3: SKYRIM -->
+<div class="screen" id="s-skyrim">
+  <div class="skyrim-aurora">
+    <div class="aurora-band aurora1"></div>
+    <div class="aurora-band aurora2"></div>
+    <div class="aurora-band aurora3"></div>
+  </div>
+  <div class="skyrim-title" style="position:relative;z-index:2">THE ELDER SCROLLS V</div>
+  <div class="skyrim-divider"></div>
+  <div class="skyrim-sub">Tamriel · Gece Yarısı</div>
+  <div class="skyrim-level">
+    <div class="skyrim-level-tag">Seviye Atlandı</div>
+    <div class="skyrim-level-name">Yağmur Ejderkanı</div>
+  </div>
+  <div class="skyrim-shout">FUS &nbsp; RO &nbsp; ZZZ…</div>
+  <div class="skyrim-msg">Ejderler bile uyur, Yağmur.<br>Rüyalar seni bekliyor.</div>
+</div>
+
+<!-- 4: SANDBOX -->
+<div class="screen" id="s-sandbox">
+  <div class="sandbox-title">SANDBOX</div>
+  <div class="sandbox-subtitle">Fizik Simülasyonu · Gece Modu</div>
+  <div class="sandbox-props">
+    <span class="sandbox-prop">🎈</span>
+    <span class="sandbox-prop">🪐</span>
+    <span class="sandbox-prop">🎭</span>
+    <span class="sandbox-prop">🛸</span>
+    <span class="sandbox-prop">🎪</span>
+  </div>
+  <div class="sandbox-console">
+    <div class="sandbox-line"><span class="ok">[OK]</span> Gün simülasyonu tamamlandı</div>
+    <div class="sandbox-line"><span class="ok">[OK]</span> Yağmur.exe başarıyla çalıştı</div>
+    <div class="sandbox-line"><span class="warn">[!]</span> Enerji seviyesi: %4</div>
+    <div class="sandbox-line"><span class="cmd">&gt;</span> sleep --deep --dreams=güzel</div>
+    <div class="sandbox-line"><span class="ok">[OK]</span> Uyku modu etkinleştiriliyor...</div>
+  </div>
+</div>
+
+<!-- 5: ROLLER COASTER TYCOON -->
+<div class="screen" id="s-rct">
+  <div class="rct-sky"></div>
+  <div class="rct-grass"></div>
+  <div class="rct-coaster">🎢</div>
+  <div class="rct-window">
+    <div class="rct-titlebar">
+      <span class="rct-titlebar-text">Yağmur Land - Park Raporu</span>
+      <div class="rct-titlebar-btns">
+        <div class="rct-btn">_</div>
+        <div class="rct-btn">□</div>
+        <div class="rct-btn">✕</div>
+      </div>
+    </div>
+    <div class="rct-content">
+      <div class="rct-row">
+        <span class="rct-label">Park Puanı</span>
+        <span class="rct-val"><span class="rct-stars">★★★★★</span> 1000</span>
+      </div>
+      <div class="rct-row">
+        <span class="rct-label">Para</span>
+        <span class="rct-val">$999,999</span>
+      </div>
+      <div class="rct-row">
+        <span class="rct-label">Mutlu Misafir</span>
+        <span class="rct-val">YAĞMUR 😊</span>
+      </div>
+      <div class="rct-row">
+        <span class="rct-label">Misafir Durumu</span>
+        <span class="rct-val" style="color:#800000">UYKU İSTİYOR</span>
+      </div>
+      <div class="rct-msg">Misafir Yağmur: "Harika park!<br>Ama artık eve gitmem lazım..."</div>
+    </div>
+  </div>
+</div>
+
+<!-- 6: MINECRAFT -->
+<div class="screen" id="s-mc">
+  <div class="mc-sky"></div>
+  <div class="mc-stars" id="mcStars"></div>
+  <div class="mc-ground" id="mcGround"></div>
+  <div class="mc-bed" style="position:relative;z-index:2">🛏️</div>
+  <div class="mc-title" style="position:relative;z-index:2">MİNECRAFT</div>
+  <div class="mc-chat" style="position:relative;z-index:2">
+    <div class="mc-chat-line">💬 <span>[Server]</span> Gece oldu.</div>
+    <div class="mc-chat-line">💬 <span>[Server]</span> Canavarlar geliyor.</div>
+    <div class="mc-chat-line">💬 <span style="color:#ff4444">[Herobrine]</span> ...ama seni bulamıyorum.</div>
+    <div class="mc-chat-line">💬 <span>[Yağmur]</span> Çünkü yatakta yatıyorum 😴</div>
+  </div>
+  <div class="mc-msg" style="position:relative;z-index:2">Yatmak için yatağa bas.<br>Sabah güvenli doğacak.</div>
+</div>
+
+<!-- 7: THE SIMS -->
+<div class="screen" id="s-sims">
+  <div class="sims-plumbob">💎</div>
+  <div class="sims-name">YAĞMUR</div>
+  <div class="sims-panel">
+    <div class="sims-panel-title">İhtiyaç Paneli</div>
+    <div class="sims-need">
+      <span class="sims-need-label">Açlık</span>
+      <div class="sims-bar-bg"><div class="sims-bar-fill" style="width:85%;background:#44cc44"></div></div>
+    </div>
+    <div class="sims-need">
+      <span class="sims-need-label">Sosyal</span>
+      <div class="sims-bar-bg"><div class="sims-bar-fill" style="width:72%;background:#44aaff"></div></div>
+    </div>
+    <div class="sims-need">
+      <span class="sims-need-label">Eğlence</span>
+      <div class="sims-bar-bg"><div class="sims-bar-fill" style="width:90%;background:#ffcc44"></div></div>
+    </div>
+    <div class="sims-need" id="simsEnergy">
+      <span class="sims-need-label">Enerji</span>
+      <div class="sims-bar-bg"><div class="sims-bar-fill" id="energyBar" style="width:8%;background:#ff4444"></div></div>
+    </div>
+    <div class="sims-mood" id="simsMood">Ruh Hali: Çok Yorgun 😴</div>
+    <div class="sims-hint">Yağmur yatmak istiyor! → 🛏️</div>
+  </div>
+</div>
+
+<!-- 8: LOTR FINALE -->
+<div class="screen" id="s-lotr">
+  <div class="lotr-games">
+    <span class="lotr-game-icon" title="GTA 5">🏙️</span>
+    <span class="lotr-game-icon" title="RDR2">🤠</span>
+    <span class="lotr-game-icon" title="Skyrim">🐉</span>
+    <span class="lotr-game-icon" title="Sandbox">🎭</span>
+    <span class="lotr-game-icon" title="RCT">🎢</span>
+    <span class="lotr-game-icon" title="Minecraft">⛏️</span>
+    <span class="lotr-game-icon" title="Sims">💎</span>
+  </div>
+  <div class="lotr-divider"></div>
+  <div class="lotr-title">İyi Geceler,<br>Yağmur</div>
+  <div class="lotr-ring">💍</div>
+  <div class="lotr-msg">
+    Los Santos'tan Orta Dünya'ya,<br>
+    Red Dead'den Skyrim'e —<br>
+    <em>her dünyada sen büyüksün.</em><br><br>
+    Bu gece tüm maceralar sona erdi.<br>
+    Şimdi sıra <em>en güzel yolculuğa:</em><br>
+    rüyalara. 🌙
+  </div>
+  <div class="lotr-elvish">Ná lye eruanna · Namárië</div>
+  <div class="lotr-restart" onclick="restart()">↺ Baştan Başla</div>
+</div>
+
+<!-- NEXT BTN -->
+<button id="nextBtn" class="intro-style" onclick="nextScreen()">BAŞLA ▶</button>
+
+<script>
+// ── CANVAS BACKGROUND ──
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+for (let i = 0; i < 180; i++) {
+  particles.push({
+    x: Math.random() * 2000, y: Math.random() * 1200,
+    r: Math.random() * 1.2 + .2,
+    a: Math.random() * .8 + .1,
+    twinkle: Math.random() * Math.PI * 2,
+    speed: Math.random() * .008 + .002
+  });
+}
+
+function drawBg() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => {
+    p.twinkle += p.speed;
+    const alpha = p.a * (.4 + .6 * Math.sin(p.twinkle));
+    const x = (p.x % W + W) % W;
+    const y = (p.y % H + H) % H;
+    ctx.beginPath();
+    ctx.arc(x, y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(200,210,255,${alpha})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawBg);
+}
+drawBg();
+
+// ── SCREEN SYSTEM ──
+const screenIds = ['s-intro','s-gta','s-rdr','s-skyrim','s-sandbox','s-rct','s-mc','s-sims','s-lotr'];
+const btnStyles = ['intro-style','gta-style','rdr-style','skyrim-style','sandbox-style','rct-style','mc-style','sims-style','lotr-style'];
+const btnLabels = ['BAŞLA ▶','SONRA: RDR2 →','SONRA: SKYRIM →','SONRA: SANDBOX →','SONRA: RCT →','SONRA: MİNECRAFT →','SONRA: SİMS →','SONRA: FİNAL →',''];
+let current = 0;
+
+// DOTS
+const dotsEl = document.getElementById('dots');
+screenIds.forEach((_,i) => {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i===0?' active':'');
+  dotsEl.appendChild(d);
+});
+
+function updateDots(idx) {
+  document.querySelectorAll('.dot').forEach((d,i) => d.classList.toggle('active', i===idx));
+}
+
+function nextScreen() {
+  if (current >= screenIds.length - 1) return;
+  document.getElementById(screenIds[current]).classList.remove('active');
+  current++;
+  document.getElementById(screenIds[current]).classList.add('active');
+  updateDots(current);
+  const btn = document.getElementById('nextBtn');
+  btn.className = '';
+  btn.classList.add(btnStyles[current]);
+  btn.textContent = btnLabels[current];
+  if (current === screenIds.length - 1) btn.style.display = 'none';
+  onScreenEnter(current);
+}
+
+function restart() {
+  document.getElementById(screenIds[current]).classList.remove('active');
+  current = 0;
+  document.getElementById(screenIds[0]).classList.add('active');
+  updateDots(0);
+  const btn = document.getElementById('nextBtn');
+  btn.className = 'intro-style';
+  btn.textContent = 'BAŞLA ▶';
+  btn.style.display = '';
+}
+
+function onScreenEnter(idx) {
+  if (idx === 1) animateGTA();
+  if (idx === 7) animateSims();
+}
+
+// ── GTA ANIMATION ──
+function animateGTA() {
+  // city buildings
+  const city = document.getElementById('gtaCity');
+  city.innerHTML = '';
+  const heights = [80,120,60,140,90,110,70,130,85,100,65,150,95];
+  heights.forEach((h,i) => {
+    const b = document.createElement('div');
+    b.className = 'gta-building';
+    b.style.cssText = `width:${24+Math.random()*20}px;height:${h}px;margin:0 2px`;
+    for (let w=0;w<Math.floor(h/14);w++) {
+      for (let c=0;c<2;c++) {
+        const win = document.createElement('div');
+        win.className = 'gta-window';
+        win.style.cssText = `left:${4+c*10}px;bottom:${10+w*14}px;opacity:${Math.random()>.3?1:0}`;
+        b.appendChild(win);
+      }
+    }
+    city.appendChild(b);
+  });
+  // stars clear animation
+  const stars = document.querySelectorAll('.gta-star');
+  const msg = document.getElementById('gtaMsg');
+  stars.forEach(s => s.style.color = '#ff8c00');
+  let count = 5;
+  const interval = setInterval(() => {
+    if (count <= 0) { clearInterval(interval); msg.textContent = '✓ Temiz sicil. İyi geceler.'; return; }
+    stars[count-1].classList.add('off');
+    stars[count-1].style.color = '#222';
+    count--;
+    msg.textContent = `Aranan: ${count} yıldız → temizleniyor...`;
+  }, 700);
+}
+
+// ── SIMS ANIMATION ──
+function animateSims() {
+  setTimeout(() => {
+    const bar = document.getElementById('energyBar');
+    bar.style.width = '92%';
+    bar.style.background = '#44cc44';
+    document.getElementById('simsMood').textContent = 'Ruh Hali: Dinlenmiş 😊';
+  }, 1200);
+}
+
+// MINECRAFT STARS
+function buildMcStars() {
+  const el = document.getElementById('mcStars');
+  for (let i=0;i<60;i++) {
+    const s = document.createElement('div');
+    s.className = 'mc-star';
+    s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;opacity:${Math.random()*.8+.2}`;
+    el.appendChild(s);
+  }
+}
+buildMcStars();
+
+// GTA CITY INITIAL
+animateGTA();
+</script>
+</body>
+</html>
